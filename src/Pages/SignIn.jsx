@@ -4,6 +4,7 @@ import MyContainer from "../components/MyContainer";
 import { FaEye } from "react-icons/fa";
 import { IoEyeOff } from "react-icons/io5";
 import {
+  GithubAuthProvider,
   GoogleAuthProvider,
   signInWithEmailAndPassword,
   signInWithPopup,
@@ -13,7 +14,11 @@ import {
 import { toast } from "react-toastify";
 import { auth } from "../Components/firebase.init";
 
+import { FaGithub } from "react-icons/fa";
+
+
 const googleProvider = new GoogleAuthProvider();
+const githubProvider = new GithubAuthProvider();
 
 const SignIn = () => {
   const [user, setUser] = useState(null);
@@ -54,6 +59,7 @@ const SignIn = () => {
   //     });
   // };
 
+  // google sign in
   const handleGoogleSignin = () => {
     signInWithPopup(auth, googleProvider)
       .then((res) => {
@@ -71,6 +77,25 @@ const SignIn = () => {
         toast.error(e.message);
       });
   };
+
+  // github sign in
+  const handleGithubSignin = ()=>{
+    signInWithPopup(auth, githubProvider)
+    .then((res) => {
+        const loggedInUser = {
+          displayName: res.user.displayName || "Mahfuzur Rahman",
+          email: res.user.email,
+          photoURL: res.user.photoURL || "https://i.ibb.co/KjY4bCfy/mahfuz.png",
+          uid: res.user.uid,
+        };
+        setUser(loggedInUser);
+        toast.success("Signin successful");
+      })
+      .catch((e) => {
+        console.log(e);
+        toast.error(e.message);
+      })
+  }
 
   const handleSignout = () => {
     signOut(auth)
@@ -180,6 +205,21 @@ const SignIn = () => {
                     className="w-5 h-5"
                   />
                   Continue with Google
+                </button>
+
+                {/* GitHub Signin */}
+                <button
+                  type="button"
+                  onClick={handleGithubSignin}
+                  className="flex items-center justify-center gap-3 bg-white text-gray-800 px-5 py-2 rounded-lg w-full font-semibold hover:bg-gray-100 transition-colors cursor-pointer"
+                >
+                  {/* <img
+                    src="https://www.svgrepo.com/show/475656/google-color.svg"
+                    alt="google"
+                    className="w-5 h-5"
+                  /> */}
+                  <FaGithub className="text-2xl"/>
+                  Continue with GitHub
                 </button>
 
                 <p className="text-center text-sm text-white/80 mt-3">

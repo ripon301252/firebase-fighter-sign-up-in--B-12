@@ -5,20 +5,22 @@ import { FaEye } from "react-icons/fa";
 import { IoEyeOff } from "react-icons/io5";
 
 import MyContainer from "../components/MyContainer";
-import { createUserWithEmailAndPassword } from "firebase/auth";
+import { createUserWithEmailAndPassword, updateProfile } from "firebase/auth";
 import { auth } from "../Components/firebase.init";
 import { toast } from "react-toastify";
 import { useState } from "react";
 
 const SignUp = () => {
   const [show, setShow] = useState(false);
-  
+
   const handleSignup = (e) => {
     e.preventDefault();
+    const name = e.target.name.value;
+    const photo = e.target.photo.value;
     const email = e.target.email?.value;
     const password = e.target.password?.value;
+    console.log("signup function entered", { name, photo, email, password });
 
-    console.log("signup function entered", { email, password });
     console.log(password.length);
     if (password.length < 8) {
       toast.error("Password should be at least 8 digit");
@@ -37,16 +39,27 @@ const SignUp = () => {
 
     createUserWithEmailAndPassword(auth, email, password)
       .then((res) => {
-        console.log(res);
-        toast.success(`Signup successful! Welcome ${res.user.name}`);
+        updateProfile(res.user, {
+          // displayName: name || "Mahfuzur Rahman",
+          // photoURL: photo || "https://i.ibb.co.com/KjY4bCfy/mahfuz.png",
+          displayName: name,
+          photoURL: photo,
+        })
+          .then(() => {
+            toast.success(
+              `Signup successful! Welcome ${auth.currentUser.displayName}`
+            );
+            console.log("Updated user:", auth.currentUser);
+          })
+          .catch((err) => {
+            toast.error(err.message);
+          });
       })
       .catch((e) => {
         console.log(e);
         console.log(e.code);
         if (e.code === "auth/email-already-in-use") {
-          toast.error(
-            "User already exists in the database."
-          );
+          toast.error("User already exists in the database.");
         } else if (e.code === "auth/weak-password") {
           toast.error("Bhai tomake at least 8 ta digit er pass dite hobe");
         } else if (e.code === "auth/invalid-email") {
@@ -95,6 +108,26 @@ const SignUp = () => {
             </h2>
 
             <form onSubmit={handleSignup} className="space-y-4">
+              <div>
+                <label className="block text-sm font-medium mb-1">Name</label>
+                <input
+                  type="text"
+                  name="name"
+                  placeholder="enter your name"
+                  className="input input-bordered w-full bg-white/20 text-white placeholder-white/60 focus:outline-none focus:ring-2 focus:ring-pink-400"
+                />
+              </div>
+              <div>
+                <label className="block text-sm font-medium mb-1">
+                  Photo URL
+                </label>
+                <input
+                  type="text"
+                  name="photo"
+                  placeholder="photo URL"
+                  className="input input-bordered w-full bg-white/20 text-white placeholder-white/60 focus:outline-none focus:ring-2 focus:ring-pink-400"
+                />
+              </div>
               <div>
                 <label className="block text-sm font-medium mb-1">Email</label>
                 <input
